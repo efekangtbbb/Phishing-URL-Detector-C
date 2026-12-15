@@ -1,0 +1,71 @@
+#include <stdio.h>
+
+int main() {
+    char url[200];
+    int i = 0;
+    int uzunluk = 0;
+    int nokta_sayisi = 0;
+    int tire_sayisi = 0;
+    int at_isareti = 0;
+    int https_var = 0;
+    int risk_puani = 0;
+
+    printf("--- Phishing (Oltalama) URL Analiz Araci ---\n");
+    printf("Kontrol edilecek URL adresini giriniz: ");
+    scanf("%199s", url);
+
+    // Baslangicta https:// kontrolu
+    if (url[0] == 'h' && url[1] == 't' && url[2] == 't' && url[3] == 'p' && url[4] == 's') {
+        https_var = 1;
+    }
+
+    while (url[i] != '\0') {
+        if (url[i] == '.') {
+            nokta_sayisi++;
+        }
+        else if (url[i] == '-') {
+            tire_sayisi++;
+        }
+        else if (url[i] == '@') {
+            at_isareti = 1;
+        }
+        uzunluk++;
+        i++;
+    }
+
+    if (https_var == 0) {
+        risk_puani += 2;
+    }
+    if (uzunluk > 55) {
+        risk_puani += 1;
+    }
+    if (nokta_sayisi > 3) {
+        risk_puani += 2;
+    }
+    if (tire_sayisi > 2) {
+        risk_puani += 1;
+    }
+    if (at_isareti == 1) {
+        risk_puani += 3;
+    }
+
+    printf("\n--- URL Guvenlik Raporu ---\n");
+    printf("URL Uzunlugu     : %d karakter\n", uzunluk);
+    printf("Nokta Sayisi     : %d\n", nokta_sayisi);
+    printf("Tire (-) Sayisi  : %d\n", tire_sayisi);
+    printf("HTTPS Kullanimi  : %s\n", https_var ? "Evet (Guvenli)" : "Hayir (Riskli)");
+    printf("@ Yonlendirmesi  : %s\n", at_isareti ? "Tespit Edildi!" : "Yok");
+    printf("Toplam Risk Puani: %d / 9\n", risk_puani);
+
+    if (risk_puani >= 4) {
+        printf("Sonuc: [YUKSEK RISK] Supheli oltalama (Phishing) baglantisi olabilir!\n");
+    }
+    else if (risk_puani >= 2) {
+        printf("Sonuc: [ORTA RISK] Dikkatli olun, alan adini dogrulayin.\n");
+    }
+    else {
+        printf("Sonuc: [DUSUK RISK] Yapisal olarak temiz gorunuyor.\n");
+    }
+
+    return 0;
+}
